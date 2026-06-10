@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Violation History — Traffic Logger{% endblock %}
+
+{% block content %}
+
+<!-- Page heading -->
+<div class="d-flex align-items-center justify-content-between mb-4 flex-wrap gap-2">
+  <div class="d-flex align-items-center">
+    <i class="bi bi-list-ul text-primary fs-3 me-2"></i>
+    <h2 class="mb-0 fw-bold">Violation History</h2>
+  </div>
+  <a href="{{ url_for('violations.add_violation') }}" class="btn btn-primary">
+    <i class="bi bi-plus-circle me-1"></i>Add New
+  </a>
+</div>
+
+<!-- ══ Search / Filter Card ════════════════════════════════════════ -->
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-light fw-semibold py-2">
+    <i class="bi bi-funnel me-1"></i>Filter Records
+  </div>
+  <div class="card-body">
+    <form method="GET" action="{{ url_for('violations.list_violations') }}" class="row g-3 align-items-end">
+
+      <!-- Vehicle number -->
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Vehicle Number</label>
+        <input
+          type="text"
+          name="vehicle"
+          class="form-control text-uppercase"
+          placeholder="TN09AB1234"
+          value="{{ filters.vehicle }}"
+        />
+      </div>
+
+      <!-- Violation type -->
+      <div class="col-md-3">
+        <label class="form-label small fw-semibold">Violation Type</label>
+        <select name="type" class="form-select">
+          <option value="">— All Types —</option>
+          {% for vtype in violation_types %}
+            <option value="{{ vtype }}" {% if filters.type == vtype %}selected{% endif %}>
+              {{ vtype }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Status -->
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">Status</label>
+        <select name="status" class="form-select">
+          <option value="">— All —</option>
+          <option value="Unpaid" {% if filters.status == 'Unpaid' %}selected{% endif %}>Unpaid</option>
+          <option value="Paid"   {% if filters.status == 'Paid'   %}selected{% endif %}>Paid</option>
+        </select>
+      </div>
+
+      <!-- From date -->
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">From Date</label>
+        <input type="date" name="from_date" class="form-control" value="{{ filters.from_date }}" />
+      </div>
+
+      <!-- To date -->
+      <div class="col-md-2">
+        <label class="form-label small fw-semibold">To Date</label>
+        <input type="date" name="to_date" class="form-control" value="{{ filters.to_date }}" />
+      </div>
+
+      <!-- Buttons -->
+      <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-search me-1"></i>Search
+        </button>
+        <a href="{{ url_for('violations.list_violations') }}" class="btn btn-outline-secondary">
+          <i class="bi bi-x-circle me-1"></i>Clear
+        </a>
+      </div>
+
+    </form>
+  </div>
+</div>
+<!-- ══ End Filter Card ═══════════════════════════════════════════════ -->
+
+
+<!-- ══ Results Table ════════════════════════════════════════════════ -->
+{% if violations %}
+  <div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th><i class="bi bi-car-front me-1"></i>Vehicle</th>
+              <th><i class="bi bi-exclamation-triangle me-1"></i>Violation</th>
+              <th><i class="bi bi-geo-alt me-1"></i>Location</th>
+              <th><i class="bi bi-calendar me-1"></i>Date</th>
+              <th><i class="bi bi-currency-rupee me-1"></i>Fine</th>
+              <th>Status</th>
+              <th class="text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in violations %}
+              <tr>
+                <td class="text-muted small">{{ v.id }}</td>
+
+                <!-- Vehicle number — bold -->
+                <td>
+                  <span class="fw-semibold font-monospace">{{ v.vehicle_number }}</span>
+                </td>
+
+                <!-- Violation type -->
+                <td>{{ v.violation_type }}</td>
+
+                <!-- Location — truncated with tooltip -->
+                <td>
+                  <span
+                    class="d-inline-block text-truncate"
+                    style="max-width:160px"
+                    title="{{ v.location }}"
+                  >{{ v.location }}</span>
+                </td>
+
+                <!-- Date -->
+                <td>{{ v.date.strftime('%d %b %Y') }}</td>
+
+                <!-- Fine -->
+                <td class="fw-semibold">₹{{ '{:,.0f}'.format(v.fine_amount) }}</td>
+
+                <!-- Status badge -->
+                <td>
+                  {% if v.is_paid() %}
+                    <span class="badge bg-success">
+                      <i class="bi bi-check-circle me-1"></i>Paid
+                    </span>
+                  {% else %}
+                    <span class="badge bg-danger">
+                      <i class="bi bi-clock me-1"></i>Unpaid
+                    </span>
+                  {% endif %}
+                </td>
+
+                <!-- Action buttons -->
+                <td class="text-center">
+                  <div class="btn-group btn-group-sm">
+                    <!-- View challan -->
+                    <a
+                      href="{{ url_for('violations.challan', violation_id=v.id) }}"
+                      class="btn btn-outline-primary"
+                      title="View Challan"
+                    >
+                      <i class="bi bi-file-text"></i>
+                    </a>
+
+                    <!-- Mark paid (only if unpaid) -->
+                    {% if not v.is_paid() %}
+                      <form
+                        method="POST"
+                        action="{{ url_for('violations.mark_paid', violation_id=v.id) }}"
+                        class="d-inline"
+                        onsubmit="return confirm('Mark challan #{{ v.id }} as Paid?')"
+                      >
+                        <input type="hidden" name="next"
+                               value="{{ url_for('violations.list_violations') }}" />
+                        <button type="submit" class="btn btn-outline-success" title="Mark as Paid">
+                          <i class="bi bi-check-lg"></i>
+                        </button>
+                      </form>
+                    {% endif %}
+
+                    <!-- Delete -->
+                    <form
+                      method="POST"
+                      action="{{ url_for('violations.delete_violation', violation_id=v.id) }}"
+                      class="d-inline"
+                      onsubmit="return confirm('Permanently delete challan #{{ v.id }}? This cannot be undone.')"
+                    >
+                      <button type="submit" class="btn btn-outline-danger" title="Delete">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div><!-- table-responsive -->
+    </div><!-- card-body -->
+  </div><!-- card -->
+
+  <!-- ── Pagination ── -->
+  {% if pagination.pages > 1 %}
+    <nav class="mt-3">
+      <ul class="pagination justify-content-center">
+
+        <!-- Previous -->
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+          <a class="page-link"
+             href="{{ url_for('violations.list_violations', page=pagination.prev_num,
+                     vehicle=filters.vehicle, status=filters.status,
+                     type=filters.type, from_date=filters.from_date,
+                     to_date=filters.to_date) }}">
+            &laquo; Prev
+          </a>
+        </li>
+
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+          {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link"
+                 href="{{ url_for('violations.list_violations', page=p,
+                         vehicle=filters.vehicle, status=filters.status,
+                         type=filters.type, from_date=filters.from_date,
+                         to_date=filters.to_date) }}">
+                {{ p }}
+              </a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Next -->
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+          <a class="page-link"
+             href="{{ url_for('violations.list_violations', page=pagination.next_num,
+                     vehicle=filters.vehicle, status=filters.status,
+                     type=filters.type, from_date=filters.from_date,
+                     to_date=filters.to_date) }}">
+            Next &raquo;
+          </a>
+        </li>
+
+      </ul>
+    </nav>
+    <p class="text-center text-muted small">
+      Showing {{ violations|length }} of {{ pagination.total }} records
+    </p>
+  {% endif %}
+
+{% else %}
+  <!-- Empty state -->
+  <div class="text-center py-5">
+    <i class="bi bi-inbox fs-1 text-muted"></i>
+    <p class="text-muted mt-2">No violations found matching your criteria.</p>
+    <a href="{{ url_for('violations.add_violation') }}" class="btn btn-primary mt-2">
+      <i class="bi bi-plus-circle me-1"></i>Add First Violation
+    </a>
+  </div>
+{% endif %}
+
+{% endblock %}

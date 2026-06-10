@@ -1,0 +1,180 @@
+/* ═══════════════════════════════════════════════════════════════════
+   style.css — Smart Traffic Violation Logger
+   Custom styles layered on top of Bootstrap 5
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ── Root variables ───────────────────────────────────────────────── */
+:root {
+  --primary:   #1565c0;
+  --success:   #2e7d32;
+  --danger:    #c62828;
+  --warning:   #f57f17;
+  --text-muted: #6c757d;
+  --radius-card: 14px;
+  --shadow-soft: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+/* ── Global resets ───────────────────────────────────────────────── */
+html, body {
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background-color: #f4f6fb;
+  color: #212529;
+}
+
+main {
+  flex: 1;
+}
+
+/* ── Navbar enhancements ─────────────────────────────────────────── */
+.navbar {
+  background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%) !important;
+}
+
+.navbar-brand {
+  letter-spacing: 0.02em;
+}
+
+/* ── Cards ───────────────────────────────────────────────────────── */
+.card {
+  border-radius: var(--radius-card) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card.shadow-sm:hover {
+  box-shadow: 0 8px 30px rgba(0,0,0,0.12) !important;
+}
+
+/* ── Stat cards on dashboard ─────────────────────────────────────── */
+.stat-card {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ── Tables ──────────────────────────────────────────────────────── */
+.table thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 2px solid #dee2e6;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(21, 101, 192, 0.04);
+}
+
+/* ── Badges ──────────────────────────────────────────────────────── */
+.badge {
+  letter-spacing: 0.04em;
+  border-radius: 50px;
+}
+
+/* ── Forms ───────────────────────────────────────────────────────── */
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 0.2rem rgba(21, 101, 192, 0.2);
+}
+
+.form-label {
+  font-size: 0.875rem;
+}
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+.btn {
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #0d47a1, #1976d2);
+  border: none;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #0a3d91, #1565c0);
+  border: none;
+}
+
+/* ── Progress bars ───────────────────────────────────────────────── */
+.progress {
+  border-radius: 50px;
+  background-color: #e9ecef;
+}
+
+/* ── Pagination ──────────────────────────────────────────────────── */
+.page-link {
+  color: var(--primary);
+  border-radius: 6px !important;
+  margin: 0 2px;
+}
+
+.page-item.active .page-link {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ── Font monospace vehicle plates ──────────────────────────────── */
+.font-monospace {
+  letter-spacing: 0.06em;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+.footer {
+  background: #f8f9fa;
+  border-top: 1px solid #e9ecef;
+}
+
+/* ── Alert refinements ───────────────────────────────────────────── */
+.alert {
+  border-radius: 10px;
+  border-left: 4px solid;
+}
+
+.alert-success { border-left-color: var(--success); }
+.alert-danger  { border-left-color: var(--danger);  }
+.alert-warning { border-left-color: var(--warning); }
+.alert-info    { border-left-color: #0288d1;        }
+
+/* ── Challan print styles ────────────────────────────────────────── */
+@media print {
+  .navbar, .footer, .no-print, .btn, nav {
+    display: none !important;
+  }
+
+  body {
+    background: white !important;
+  }
+
+  .challan-card {
+    box-shadow: none !important;
+    border: 1.5px solid #333 !important;
+  }
+
+  .card-header.bg-primary {
+    background: #1565c0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+/* ── Responsive tweaks ───────────────────────────────────────────── */
+@media (max-width: 576px) {
+  .stat-icon { width: 48px; height: 48px; }
+  h2 { font-size: 1.5rem; }
+}

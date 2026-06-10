@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Challan Status #{{ violation.id }} — Traffic Violation Logger</title>
+
+  <!-- Bootstrap 5 -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <!-- Bootstrap Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+  />
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #1a237e 0%, #1565c0 50%, #0288d1 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    .status-card {
+      max-width: 480px;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    }
+
+    .header-band {
+      background: linear-gradient(135deg, #0d47a1, #1565c0);
+      color: white;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+    }
+
+    .badge-paid    { background: #00c853; font-size: 1.1rem; padding: .5rem 1.5rem; border-radius: 50px; }
+    .badge-unpaid  { background: #d50000; font-size: 1.1rem; padding: .5rem 1.5rem; border-radius: 50px; }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: .65rem 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-label { color: #888; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+    .detail-value { font-weight: 600; text-align: right; max-width: 60%; }
+
+    .fine-amount { font-size: 2rem; font-weight: 800; color: #c62828; }
+
+    .public-footer {
+      margin-top: 1.5rem;
+      color: rgba(255,255,255,0.65);
+      font-size: .8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Main status card -->
+  <div class="status-card bg-white">
+
+    <!-- Top band -->
+    <div class="header-band">
+      <i class="bi bi-shield-check" style="font-size:2.5rem;"></i>
+      <h5 class="mt-2 mb-0 fw-bold">Traffic Violation Challan</h5>
+      <small class="opacity-75">Official Public Status Page</small>
+    </div>
+
+    <!-- Content -->
+    <div class="card-body p-4">
+
+      <!-- Challan ID + Status -->
+      <div class="text-center mb-4">
+        <p class="text-muted small mb-1">CHALLAN REFERENCE</p>
+        <h4 class="fw-bold font-monospace">#{{ '%05d' % violation.id }}</h4>
+
+        <!-- Payment Status badge -->
+        {% if violation.is_paid() %}
+          <span class="badge badge-paid text-white mt-1">
+            <i class="bi bi-check-circle me-1"></i>PAID
+          </span>
+        {% else %}
+          <span class="badge badge-unpaid text-white mt-1">
+            <i class="bi bi-clock me-1"></i>UNPAID — ACTION REQUIRED
+          </span>
+        {% endif %}
+      </div>
+
+      <hr />
+
+      <!-- Violation detail rows -->
+      <div class="px-1">
+
+        <div class="detail-row">
+          <span class="detail-label"><i class="bi bi-car-front me-1"></i>Vehicle</span>
+          <span class="detail-value font-monospace">{{ violation.vehicle_number }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label">
+            <i class="bi bi-exclamation-triangle me-1 text-warning"></i>Offence
+          </span>
+          <span class="detail-value">{{ violation.violation_type }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label"><i class="bi bi-geo-alt me-1 text-danger"></i>Location</span>
+          <span class="detail-value">{{ violation.location }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label"><i class="bi bi-calendar me-1"></i>Date</span>
+          <span class="detail-value">{{ violation.date.strftime('%d %B %Y') }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label"><i class="bi bi-currency-rupee me-1"></i>Fine Amount</span>
+          <span class="fine-amount">₹{{ '{:,.0f}'.format(violation.fine_amount) }}</span>
+        </div>
+
+        <div class="detail-row">
+          <span class="detail-label"><i class="bi bi-clock me-1"></i>Issued On</span>
+          <span class="detail-value">{{ violation.created_at.strftime('%d %b %Y') }}</span>
+        </div>
+
+      </div><!-- detail rows -->
+
+      <!-- Status message box -->
+      <div class="mt-4">
+        {% if violation.is_paid() %}
+          <div class="alert alert-success text-center py-3">
+            <i class="bi bi-check-circle-fill fs-4 d-block mb-1"></i>
+            <strong>Fine Cleared!</strong><br>
+            <small>This violation has been paid. No further action required.</small>
+          </div>
+        {% else %}
+          <div class="alert alert-danger text-center py-3">
+            <i class="bi bi-exclamation-circle-fill fs-4 d-block mb-1"></i>
+            <strong>Payment Pending</strong><br>
+            <small>
+              Please pay ₹{{ '{:,.0f}'.format(violation.fine_amount) }} at the nearest
+              traffic authority office or authorized payment center.
+            </small>
+          </div>
+        {% endif %}
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /status-card -->
+
+  <!-- Footer note -->
+  <div class="public-footer">
+    <i class="bi bi-shield-check me-1"></i>
+    Smart Traffic Violation Logger &mdash; Official Portal<br>
+    This page is publicly accessible via the QR code on your challan.
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

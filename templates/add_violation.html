@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Add Violation — Traffic Logger{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7 col-md-9">
+
+    <!-- Page heading -->
+    <div class="d-flex align-items-center mb-4">
+      <i class="bi bi-plus-circle-fill text-primary fs-3 me-2"></i>
+      <h2 class="mb-0 fw-bold">New Violation Challan</h2>
+    </div>
+
+    <!-- Violation entry form -->
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-primary text-white fw-semibold py-3">
+        <i class="bi bi-file-earmark-text me-2"></i>Enter Violation Details
+      </div>
+
+      <div class="card-body p-4">
+        <form method="POST" action="{{ url_for('violations.add_violation') }}" novalidate>
+
+          <!-- Vehicle Number -->
+          <div class="mb-3">
+            <label for="vehicle_number" class="form-label fw-semibold">
+              <i class="bi bi-car-front me-1 text-primary"></i>Vehicle Number
+              <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              id="vehicle_number"
+              name="vehicle_number"
+              class="form-control form-control-lg text-uppercase"
+              placeholder="e.g. TN09AB1234"
+              value="{{ form_data.get('vehicle_number', '') }}"
+              maxlength="20"
+              required
+            />
+            <div class="form-text">Enter the full vehicle registration number.</div>
+          </div>
+
+          <!-- Violation Type -->
+          <div class="mb-3">
+            <label for="violation_type" class="form-label fw-semibold">
+              <i class="bi bi-exclamation-triangle me-1 text-warning"></i>Violation Type
+              <span class="text-danger">*</span>
+            </label>
+            <select id="violation_type" name="violation_type" class="form-select form-select-lg" required>
+              <option value="" disabled {% if not form_data.get('violation_type') %}selected{% endif %}>
+                — Select offence —
+              </option>
+              {% for vtype in violation_types %}
+                <option
+                  value="{{ vtype }}"
+                  {% if form_data.get('violation_type') == vtype %}selected{% endif %}
+                >
+                  {{ vtype }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Location -->
+          <div class="mb-3">
+            <label for="location" class="form-label fw-semibold">
+              <i class="bi bi-geo-alt me-1 text-danger"></i>Location
+              <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              id="location"
+              name="location"
+              class="form-control"
+              placeholder="e.g. Anna Salai, Chennai"
+              value="{{ form_data.get('location', '') }}"
+              maxlength="200"
+              required
+            />
+          </div>
+
+          <!-- Date & Fine Amount side by side -->
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="date" class="form-label fw-semibold">
+                <i class="bi bi-calendar-event me-1 text-info"></i>Date of Violation
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="date"
+                id="date"
+                name="date"
+                class="form-control"
+                value="{{ form_data.get('date', '') }}"
+                max="{{ now.strftime('%Y-%m-%d') }}"
+                required
+              />
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="fine_amount" class="form-label fw-semibold">
+                <i class="bi bi-currency-rupee me-1 text-success"></i>Fine Amount (₹)
+                <span class="text-danger">*</span>
+              </label>
+              <input
+                type="number"
+                id="fine_amount"
+                name="fine_amount"
+                class="form-control"
+                placeholder="e.g. 500"
+                value="{{ form_data.get('fine_amount', '') }}"
+                min="1"
+                step="1"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Status note -->
+          <div class="alert alert-info py-2 small mb-4">
+            <i class="bi bi-info-circle me-1"></i>
+            All new challans are automatically set to <strong>Unpaid</strong>.
+            A QR code will be generated automatically.
+          </div>
+
+          <!-- Submit -->
+          <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+            <a href="{{ url_for('violations.list_violations') }}" class="btn btn-outline-secondary me-md-2">
+              <i class="bi bi-arrow-left me-1"></i>Cancel
+            </a>
+            <button type="submit" class="btn btn-primary btn-lg px-5">
+              <i class="bi bi-plus-circle me-1"></i>Create Challan
+            </button>
+          </div>
+
+        </form>
+      </div><!-- card-body -->
+    </div><!-- card -->
+
+  </div>
+</div>
+{% endblock %}

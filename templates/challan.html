@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% block title %}Challan #{{ violation.id }} — Traffic Logger{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    .navbar, .footer, .no-print { display: none !important; }
+    .challan-card { box-shadow: none !important; border: 2px solid #333 !important; }
+    body { background: white !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-md-10">
+
+    <!-- Action buttons (hidden on print) -->
+    <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+      <a href="{{ url_for('violations.list_violations') }}" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Back to List
+      </a>
+      <div class="d-flex gap-2">
+        {% if not violation.is_paid() %}
+          <form
+            method="POST"
+            action="{{ url_for('violations.mark_paid', violation_id=violation.id) }}"
+            onsubmit="return confirm('Mark this challan as Paid?')"
+          >
+            <input type="hidden" name="next"
+                   value="{{ url_for('violations.challan', violation_id=violation.id) }}" />
+            <button type="submit" class="btn btn-success">
+              <i class="bi bi-check-circle me-1"></i>Mark as Paid
+            </button>
+          </form>
+        {% endif %}
+        <button onclick="window.print()" class="btn btn-primary">
+          <i class="bi bi-printer me-1"></i>Print Challan
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ CHALLAN CARD ════════════════════════════════════════════ -->
+    <div class="card shadow challan-card border-0">
+
+      <!-- Header band -->
+      <div class="card-header bg-primary text-white text-center py-4">
+        <div class="d-flex align-items-center justify-content-center gap-3">
+          <i class="bi bi-shield-check fs-2"></i>
+          <div>
+            <h4 class="mb-0 fw-bold">TRAFFIC VIOLATION CHALLAN</h4>
+            <small class="opacity-75">Smart Traffic Violation Logger — Official Receipt</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body p-4">
+
+        <!-- Challan ID + Status row -->
+        <div class="row mb-4">
+          <div class="col-6">
+            <p class="text-muted small mb-1">CHALLAN NUMBER</p>
+            <h5 class="fw-bold font-monospace">#{{ '%05d' % violation.id }}</h5>
+          </div>
+          <div class="col-6 text-end">
+            <p class="text-muted small mb-1">PAYMENT STATUS</p>
+            {% if violation.is_paid() %}
+              <span class="badge bg-success fs-6 px-3 py-2">
+                <i class="bi bi-check-circle me-1"></i>PAID
+              </span>
+            {% else %}
+              <span class="badge bg-danger fs-6 px-3 py-2">
+                <i class="bi bi-clock me-1"></i>UNPAID
+              </span>
+            {% endif %}
+          </div>
+        </div>
+
+        <hr />
+
+        <!-- Main violation details + QR side by side -->
+        <div class="row">
+
+          <!-- Left: violation details -->
+          <div class="col-md-8">
+            <div class="row g-3">
+
+              <div class="col-sm-6">
+                <p class="text-muted small mb-1"><i class="bi bi-car-front me-1"></i>VEHICLE NUMBER</p>
+                <p class="fw-bold fs-5 font-monospace mb-0">{{ violation.vehicle_number }}</p>
+              </div>
+
+              <div class="col-sm-6">
+                <p class="text-muted small mb-1"><i class="bi bi-calendar me-1"></i>DATE OF VIOLATION</p>
+                <p class="fw-semibold mb-0">{{ violation.date.strftime('%d %B %Y') }}</p>
+              </div>
+
+              <div class="col-sm-6">
+                <p class="text-muted small mb-1">
+                  <i class="bi bi-exclamation-triangle me-1 text-warning"></i>VIOLATION TYPE
+                </p>
+                <p class="fw-semibold mb-0">{{ violation.violation_type }}</p>
+              </div>
+
+              <div class="col-sm-6">
+                <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-1 text-danger"></i>LOCATION</p>
+                <p class="fw-semibold mb-0">{{ violation.location }}</p>
+              </div>
+
+              <div class="col-12">
+                <p class="text-muted small mb-1">
+                  <i class="bi bi-currency-rupee me-1 text-success"></i>FINE AMOUNT
+                </p>
+                <p class="fw-bold fs-4 text-danger mb-0">₹{{ '{:,.0f}'.format(violation.fine_amount) }}</p>
+              </div>
+
+              <div class="col-12">
+                <p class="text-muted small mb-1"><i class="bi bi-clock me-1"></i>ISSUED ON</p>
+                <p class="mb-0">{{ violation.created_at.strftime('%d %b %Y at %I:%M %p') }}</p>
+              </div>
+
+            </div>
+          </div><!-- /col-md-8 -->
+
+          <!-- Right: QR code -->
+          <div class="col-md-4 text-center d-flex flex-column align-items-center justify-content-center mt-4 mt-md-0">
+            {% if violation.qr_code_path %}
+              <img
+                src="{{ url_for('static', filename=violation.qr_code_path) }}"
+                alt="QR Code for Challan #{{ violation.id }}"
+                class="img-fluid border rounded p-2 bg-white"
+                style="max-width:160px;"
+              />
+              <small class="text-muted mt-2 text-center" style="font-size:0.7rem;">
+                Scan to check payment<br>status online
+              </small>
+            {% else %}
+              <div class="text-muted">
+                <i class="bi bi-qr-code fs-1"></i>
+                <p class="small">QR not available</p>
+              </div>
+            {% endif %}
+          </div>
+
+        </div><!-- /row main details -->
+
+        <hr class="mt-4" />
+
+        <!-- Footer note -->
+        <div class="row mt-3">
+          <div class="col-12">
+            <div class="alert alert-warning py-2 small mb-0">
+              <i class="bi bi-info-circle me-1"></i>
+              <strong>Note:</strong> Please pay the fine at the nearest traffic authority office
+              or online portal. Non-payment may result in additional penalties.
+              Challan Reference: <strong class="font-monospace">#{{ '%05d' % violation.id }}</strong>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /card-body -->
+    </div><!-- /challan card -->
+
+  </div>
+</div>
+{% endblock %}
